@@ -144,7 +144,13 @@ RUN savedAptMark="$(apt-mark showmanual)"; \
 # assignment annotation, tini as init, and locales.
 # The PostgreSQL client comes from PGDG so it can back up any server version
 # up to the newest one.
+# First, Debian's updates for the packages already in the PHP base image: its
+# Debian layer is only rebuilt every few weeks, and a security fix published
+# in between would otherwise wait for it. This runs before PGDG is added, so
+# only Debian's packages move.
 RUN apt-get update; \
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+        -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold; \
     apt-get install -y --no-install-recommends ca-certificates curl; \
     install -d /usr/share/postgresql-common/pgdg; \
     curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
