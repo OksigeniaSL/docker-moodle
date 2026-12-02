@@ -151,6 +151,19 @@ expect_config_readonly() {
     esac
 }
 
+# The JSON of the web services (what the Moodle app fetches) comes
+# compressed from the origin, not only behind a compressing proxy.
+expect_json_compressed() {
+    local headers
+    headers="$(compose exec -T moodle curl -s -o /dev/null -D - -H 'Accept-Encoding: gzip' \
+        -H 'Content-Type: application/json' -X POST \
+        'http://localhost:8080/lib/ajax/service-nologin.php?info=tool_mobile_get_public_config' \
+        --data '[{"index":0,"methodname":"tool_mobile_get_public_config","args":{}}]')"
+    grep -qi '^content-type: application/json' <<< "${headers}" || fail "the web service did not answer JSON: ${headers}"
+    grep -qi '^content-encoding: gzip' <<< "${headers}" || fail "the web service JSON is not compressed: ${headers}"
+    echo "web service JSON is compressed"
+}
+
 expect_nonroot() {
     local users
     users="$(compose exec -T moodle ps -eo user=,comm= | awk '$2 ~ /apache2|php/ {print $1}' | sort -u | tr '\n' ' ')"
@@ -167,6 +180,7 @@ basic_checks() {
     case "${front}" in 200|303) echo "GET / -> ${front}" ;; *) fail "GET / returned ${front}" ;; esac
     [ "$(http_body /_oksigenia/health)" = OK ] || fail "health endpoint is not OK"
     expect_router
+    expect_json_compressed
     expect_nonroot
     expect_config_readonly
     expect_cron

@@ -10,6 +10,7 @@ A maintained, open-source container image of the Moodle™ LMS software: the off
 - **Rebuilt every week,** to pick up Debian's fixes.
 - **Installs and upgrades itself.** The first start installs the site. Changing the tag upgrades Moodle, after backing up the database and the code.
 - **Complete for Moodle 5.x:** the URL router is configured, and Moodle's Composer dependencies are installed when the image is built. The official package leaves them out; Moodle's environment check asks for them, and in 5.3 OAuth 2 clients need them.
+- **Light on mobile data:** Apache compresses the JSON of the web services, which is what the Moodle app fetches, and the SVG icons, besides HTML, CSS and JavaScript. A site without a compressing proxy in front sends a course to the app in about a ninth of the size.
 - **Verifiable:**
   - Every image is scanned with Trivy before it is published.
   - Images are signed with cosign, without long-lived keys.
