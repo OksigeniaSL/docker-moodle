@@ -10,7 +10,7 @@ Imagen de contenedor del software Moodle™ LMS, mantenida y de código abierto.
 - **Reconstrucción semanal,** para recoger los parches de Debian.
 - **Se instala y se actualiza sola.** El primer arranque instala el sitio. Al cambiar la etiqueta, actualiza Moodle después de copiar la base de datos y el código.
 - **Completa para Moodle 5.x:** el router de URL viene configurado y las dependencias de Composer de Moodle se instalan al compilar la imagen. El paquete oficial no las trae, la comprobación de entorno de Moodle las pide y en la 5.3 las necesitan los clientes OAuth 2.
-- **Ligera con datos móviles:** Apache comprime el JSON de los servicios web, que es lo que pide la app de Moodle, y los iconos SVG, además del HTML, el CSS y el JavaScript. Un sitio sin un proxy que comprima delante manda un curso a la app en una novena parte de lo que pesa.
+- **Ligera con datos móviles:** Apache comprime el JSON de los servicios web, que es lo que pide la app de Moodle, y los iconos SVG, además del HTML, el CSS y el JavaScript. Un sitio sin un proxy que comprima delante envía un curso a la app en una novena parte de lo que pesa.
 - **Verificable:**
   - Cada imagen se escanea con Trivy antes de publicarse.
   - Se firma con cosign sin claves de larga duración.
