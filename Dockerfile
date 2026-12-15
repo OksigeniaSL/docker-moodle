@@ -147,7 +147,11 @@ RUN savedAptMark="$(apt-mark showmanual)"; \
 # First, Debian's updates for the packages already in the PHP base image: its
 # Debian layer is only rebuilt every few weeks, and a security fix published
 # in between would otherwise wait for it. This runs before PGDG is added, so
-# only Debian's packages move.
+# only Debian's packages move. DEBIAN_UPDATES is the time of Debian's newest
+# index for trixie (.github/scripts/build-args.sh): a new value builds this
+# layer again, where the build cache would otherwise keep the packages of the
+# day the PHP base image last changed.
+ARG DEBIAN_UPDATES=""
 RUN apt-get update; \
     DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
         -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold; \
