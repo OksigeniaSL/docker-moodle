@@ -4,8 +4,8 @@
     "sha256": "43bbc3e34d421cfd4044065ec7d37eea18adb371b0f5278230b8eef61723e498"
   },
   "php_images": {
-    "8.3": "sha256:28e8ffe3a7265b554113c252d42f1367edcc7f2d4d925f87c31b8529e1e58fcd",
-    "8.4": "sha256:95c1a1dfaaffef4bcfee563838c50620457a3c00196c4bf5ddb66934d707fea2"
+    "8.3": "sha256:fbaa7a681182819711b6b1966fd9a080aad83071e8fcd6a440da35ae6833edea",
+    "8.4": "sha256:db8dc42d99cf6e968d1c0279d5d06f3aa505841e0b20eca41ef91965d90dc60c"
   },
   "branches": {
     "4.5": {
