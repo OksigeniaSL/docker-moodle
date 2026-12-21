@@ -1,7 +1,7 @@
 {
   "access": {
-    "version": "1.2.2",
-    "sha256": "43bbc3e34d421cfd4044065ec7d37eea18adb371b0f5278230b8eef61723e498"
+    "version": "1.3.0",
+    "sha256": "691fe6c7098a92863bff35fa7493950306e205329fa45914b317d751a268bc66"
   },
   "php_images": {
     "8.3": "sha256:dc07abfeed4c3b80ab0e1d73a12f1823b0078b762d1976e31b58105ab1695fe4",
