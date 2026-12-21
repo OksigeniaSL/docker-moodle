@@ -37,6 +37,11 @@ RedirectMatch 404 "\.lock$"
 RedirectMatch 404 "/config\.php.+$"
 
 # Container health endpoint, reachable only from inside the container.
+# Requests from anywhere else get a 404, as for a path that does not exist;
+# the rewrite runs before the alias and the access check below.
+RewriteEngine On
+RewriteCond expr "! -R '127.0.0.0/8' && ! -R '::1/128'"
+RewriteRule "^/_oksigenia/health$" - [R=404,L]
 Alias /_oksigenia/health /usr/local/lib/oksigenia-moodle/php/health.php
 <Directory /usr/local/lib/oksigenia-moodle/php>
     Require all denied

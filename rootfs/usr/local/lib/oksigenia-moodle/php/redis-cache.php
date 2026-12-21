@@ -16,8 +16,26 @@ if (file_exists($CFG->dirroot . '/cache/locallib.php')) {
     require_once($CFG->dirroot . '/cache/locallib.php');
 }
 
-$name = 'oksigenia_redis';
+$name = 'redis_cache';
+// The store's name up to the December 2026 releases. Sites that still have
+// it move to the new name: definitions mapped to it by hand follow it.
+$oldname = 'oksigenia_redis';
 $writer = cache_config_writer::instance();
+
+/**
+ * Deletes a store this script created, unless something it does not manage
+ * still uses it (a definition mapped to it by hand).
+ */
+function delete_store(cache_config_writer $writer, string $store): void {
+    if (!isset($writer->get_all_stores()[$store])) {
+        return;
+    }
+    try {
+        $writer->delete_store_instance($store);
+    } catch (Throwable $e) {
+        mtrace("[moodle] the Redis cache store $store stays defined: " . $e->getMessage());
+    }
+}
 
 if (($argv[2] ?? '') === 'remove') {
     $writer->set_mode_mappings([
@@ -25,14 +43,8 @@ if (($argv[2] ?? '') === 'remove') {
         cache_store::MODE_SESSION => ['default_session'],
         cache_store::MODE_REQUEST => ['default_request'],
     ]);
-    if (isset($writer->get_all_stores()[$name])) {
-        try {
-            $writer->delete_store_instance($name);
-        } catch (Throwable $e) {
-            // Still mapped to some cache definition by hand: leave the store.
-            mtrace("[moodle] the Redis cache store stays defined: " . $e->getMessage());
-        }
-    }
+    delete_store($writer, $name);
+    delete_store($writer, $oldname);
     mtrace("[moodle] application cache back on Moodle's default store (MOODLE_REDIS_HOST is not set)");
     exit(0);
 }
@@ -63,4 +75,25 @@ $writer->set_mode_mappings([
     cache_store::MODE_SESSION => [empty($CFG->enable_read_only_sessions) ? 'default_session' : $name],
     cache_store::MODE_REQUEST => ['default_request'],
 ]);
+
+if (isset($stores[$oldname])) {
+    $mappings = [];
+    foreach ($writer->get_definition_mappings() as $mapping) {
+        $mappings[$mapping['definition']][(int) $mapping['sort']] = $mapping['store'];
+    }
+    foreach ($mappings as $definition => $list) {
+        if (!in_array($oldname, $list, true)) {
+            continue;
+        }
+        krsort($list); // Moodle tries the highest sort first.
+        $list = array_values(array_unique(array_map(fn($s) => $s === $oldname ? $name : $s, $list)));
+        try {
+            $writer->set_definition_mappings($definition, $list);
+        } catch (Throwable $e) {
+            // A definition that no longer exists: the old store stays.
+            mtrace("[moodle] could not move the cache definition $definition to $name: " . $e->getMessage());
+        }
+    }
+    delete_store($writer, $oldname);
+}
 mtrace("[moodle] application cache stored in Redis at $host:$port");
