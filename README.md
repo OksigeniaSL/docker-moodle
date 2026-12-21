@@ -246,9 +246,7 @@ The same images are published on Docker Hub as `oksigenia/moodle` and on GitHub 
 
 ## Maintained by Oksigenia
 
-The team at [Oksigenia](https://oksigenia.com/en/services/moodle) has worked with Moodle since version 1.7 and maintains this image. Prefer not to maintain it yourself? Oksigenia can host and maintain your Moodle site for you.
-
-Managed hosting for Moodle™ and Bitnami rescue, for schools: [oksigenia.com/en/services/moodle](https://oksigenia.com/en/services/moodle) ([Bitnami rescue](https://oksigenia.com/en/services/moodle#bitnami)).
+The team at [Oksigenia](https://oksigenia.com) has worked with Moodle since version 1.7 and maintains this image.
 
 ## License
 
